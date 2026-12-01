@@ -39,7 +39,10 @@ const OperationPlan: React.FC<OperationPlanProps> = ({
       <Typography fs={24} lh={30} color="BLACK" fw="BOLD">
         {isProposal ? "운영계획" : "운영보고"}
       </Typography>
-      <MemberTable data={memberData} />
+      <MemberTable
+        data={memberData}
+        editable={userPermission === UserPermission.Manager}
+      />
     </FlexWrapper>
     <FlexWrapper direction="column" gap={16}>
       <Typography fs={20} lh={28} color="BLACK" fw="SEMIBOLD">
@@ -55,13 +58,18 @@ const OperationPlan: React.FC<OperationPlanProps> = ({
       <Typography fs={20} lh={28} color="BLACK" fw="SEMIBOLD">
         조직도
       </Typography>
-      <StyledImage
-        src={`/${imagePath}`}
-        alt="조직도"
-        width={0}
-        height={0}
-        sizes="100vw"
-      />
+      {imagePath ? (
+        <StyledImage
+          src={imagePath.startsWith("https://") ? imagePath : `/${imagePath}`}
+          alt="조직도"
+          width={1200}
+          height={800}
+          sizes="100vw"
+          unoptimized
+        />
+      ) : (
+        <Typography>등록된 조직도가 없습니다.</Typography>
+      )}
     </FlexWrapper>
   </FlexWrapper>
 );

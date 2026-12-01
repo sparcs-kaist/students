@@ -105,6 +105,9 @@ export { default as apiPrp108 } from "./endpoint/apiPrp108";
 export * from "./endpoint/apiPrp109";
 export { default as apiPrp109 } from "./endpoint/apiPrp109";
 
+export * from "./endpoint/apiPrp110";
+export { default as apiPrp110 } from "./endpoint/apiPrp110";
+
 export * from "./endpoint/apiPrp111";
 export { default as apiPrp111 } from "./endpoint/apiPrp111";
 
@@ -116,6 +119,12 @@ export { default as apiPrp113 } from "./endpoint/apiPrp113";
 
 export * from "./endpoint/apiPrp114";
 export { default as apiPrp114 } from "./endpoint/apiPrp114";
+
+export * from "./endpoint/apiPrp115";
+export { default as apiPrp115 } from "./endpoint/apiPrp115";
+
+export * from "./endpoint/apiPrp116";
+export { default as apiPrp116 } from "./endpoint/apiPrp116";
 
 // 도메인 모델 스키마 목록
 const zDomainModels = z.object({
@@ -160,3 +169,9 @@ registry.registerPath({
     },
   },
 });
+export type {
+  ProposalLookupQuery,
+  ProposalLookupResult,
+  ProposalLookupOptions,
+  LookupProject,
+} from "./type/proposal-lookup.type";

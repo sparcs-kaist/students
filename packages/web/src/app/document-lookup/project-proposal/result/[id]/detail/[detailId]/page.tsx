@@ -1,71 +1,56 @@
 "use client";
 
-import BreadCrumb from "@sparcs-students/web/common/components/BreadCrumb";
-import FlexWrapper from "@sparcs-students/web/common/components/FlexWrapper";
-import Typography from "@sparcs-students/web/common/components/Typography";
-
 import { useParams, useSearchParams } from "next/navigation";
-import React, { useState } from "react";
+import FlexWrapper from "@sparcs-students/web/common/components/FlexWrapper";
+import PageTitle from "@sparcs-students/web/common/components/PageTitle";
+import Typography from "@sparcs-students/web/common/components/Typography";
+import BreadCrumb from "@sparcs-students/web/common/components/BreadCrumb";
 import ViewerProjectProposalDetailFrame from "@sparcs-students/web/features/document-lookup/project/frames/ViewerProjectProposalDetailFrame";
-import { UserPermission } from "@sparcs-students/web/constants/userPermission";
-import getMockUserPermission from "@sparcs-students/web/features/document-lookup/project/services/getMockUserPermission";
-import { DocumentType } from "@sparcs-students/web/common/components/SelectCard/DocumentTypeSelectCard";
-import ReviewerProjectProposalDetailFrame from "@sparcs-students/web/features/document-lookup/project/frames/ReviewerProjectProposalDetailFrame";
-import ManagerProjectProposalDetailFrame from "@sparcs-students/web/features/document-lookup/project/frames/ManagerProjectProposalDetailFrame";
+import { useProposalLookup } from "@sparcs-students/web/features/document-lookup/project/services/proposalLookupApi";
 
-const DocumentDetailPage: React.FC = () => {
-  const userPermission = getMockUserPermission();
-
-  const { id: resultId, detailId } = useParams();
-
-  const searchParams = useSearchParams();
-  const queryYear = parseInt(searchParams.get("year") || "");
-  const queryIsSpring = searchParams.get("isSpring") === "true";
-  const queryType = searchParams.get("type") as DocumentType | null;
-  const queryKey = searchParams.get("key");
-  const queryValue = searchParams.get("value");
-
-  const query = new URLSearchParams({
-    year: String(queryYear),
-    isSpring: String(queryIsSpring),
-    type: String(queryType),
-    key: queryKey ?? "",
-    value: queryValue ?? "",
-  }).toString();
-
-  const [projectTitle, setProjectTitle] = useState("사업명");
-
-  const breadcrumbItems = [
-    { name: "예결산 조회", path: "/document-lookup" },
-    {
-      name: "사업계획서",
-      path: `/document-lookup/project-proposal/result/${resultId}?${query}`,
-    },
-    {
-      name: projectTitle || "사업명",
-      path: `/document-lookup/project-proposal/result/${resultId}/detail/${detailId}?${query}`,
-    },
-  ];
-
+const DocumentDetailPage = () => {
+  const { id, detailId } = useParams<{ id: string; detailId: string }>();
+  const params = useSearchParams();
+  const report = useProposalLookup(
+    Number(id),
+    Number(params.get("semester")),
+    params.get("date") ?? undefined,
+  );
+  const project = report.data?.projects.find(
+    item => item.id === Number(detailId),
+  );
+  const query = new URLSearchParams(params.toString());
+  if (report.data?.date) query.set("date", report.data.date);
+  let message = "";
+  if (report.invalidParams)
+    message =
+      "조회 조건이 올바르지 않습니다. 단체와 학기를 다시 선택해 주세요.";
+  else if (report.isPending) message = "사업 내용을 불러오는 중입니다.";
+  else if (report.isError)
+    message =
+      "사업 내용을 불러오지 못했습니다. 조회 조건과 제출 날짜를 확인해 주세요.";
+  else if (!project) message = "선택한 제출본에 해당 사업이 없습니다.";
   return (
     <FlexWrapper direction="column" gap={48}>
-      <FlexWrapper direction="column" gap={10}>
-        <Typography fw="BOLD" fs={30} lh={40} color="PRIMARY">
-          예결산 조회
-        </Typography>
-        <BreadCrumb items={breadcrumbItems} />
-      </FlexWrapper>
-      {userPermission === UserPermission.Viewer && (
-        <ViewerProjectProposalDetailFrame />
-      )}
-      {userPermission === UserPermission.Reviewer && (
-        <ReviewerProjectProposalDetailFrame />
-      )}
-      {userPermission === UserPermission.Manager && (
-        <ManagerProjectProposalDetailFrame setProjectTitle={setProjectTitle} />
+      <PageTitle>예결산 조회</PageTitle>
+      <BreadCrumb
+        items={[
+          { name: "예결산 조회", path: "/document-lookup" },
+          {
+            name: "사업계획서",
+            path: `/document-lookup/project-proposal/result/${id}?${query}`,
+          },
+          {
+            name: project?.name ?? "사업 상세",
+            path: `/document-lookup/project-proposal/result/${id}/detail/${detailId}?${query}`,
+          },
+        ]}
+      />
+      {message && <Typography>{message}</Typography>}
+      {!message && project && (
+        <ViewerProjectProposalDetailFrame project={project} />
       )}
     </FlexWrapper>
   );
 };
-
 export default DocumentDetailPage;

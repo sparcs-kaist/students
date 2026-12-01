@@ -24,12 +24,40 @@ import {
 // import { Public } from "@sparcs-students/api/common/decorators/skip-auth.decorator";
 import { ZodPipe } from "@sparcs-students/api/common/pipes/zod-pipe";
 import { Public } from "@sparcs-students/api/common/decorators/skip-auth.decorator";
+import apiPrp110 from "@sparcs-students/interface/api/proposal/endpoint/apiPrp110";
+import apiPrp115 from "@sparcs-students/interface/api/proposal/endpoint/apiPrp115";
+import apiPrp116, {
+  ApiPrp116RequestQuery,
+} from "@sparcs-students/interface/api/proposal/endpoint/apiPrp116";
+import { ProposalLookupQuery } from "@sparcs-students/interface/api/proposal/type/proposal-lookup.type";
 import { ProposalService } from "../service/proposal.service";
+import { ProposalLookupService } from "../service/proposal-lookup.service";
 
 @Public()
 @Controller("student/proposals")
 export class ProposalController {
-  constructor(private readonly proposalService: ProposalService) {}
+  constructor(
+    private readonly proposalService: ProposalService,
+    private readonly lookupService: ProposalLookupService,
+  ) {}
+
+  @Get("project-proposals/lookup/options")
+  @UsePipes(new ZodPipe(apiPrp110))
+  async getProjectProposalLookupOptions() {
+    return this.lookupService.getOptions();
+  }
+
+  @Get("project-proposals/lookup/dates")
+  @UsePipes(new ZodPipe(apiPrp115))
+  async getProjectProposalLookupDates(@Query() query: ProposalLookupQuery) {
+    return this.lookupService.getDates(query);
+  }
+
+  @Get("project-proposals/lookup")
+  @UsePipes(new ZodPipe(apiPrp116))
+  async getProjectProposalLookup(@Query() query: ApiPrp116RequestQuery) {
+    return this.lookupService.getReport(query);
+  }
 
   // 수입 revision 최신본 조회
   @Get("budget-proposals/income/getRecent")

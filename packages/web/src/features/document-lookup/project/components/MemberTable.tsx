@@ -21,6 +21,7 @@ export interface MemberProps {
 interface MemberTableProps {
   data: MemberProps[];
   title?: string;
+  editable?: boolean;
 }
 
 const ButtonWrapper = styled.div`
@@ -78,6 +79,7 @@ const columns = [
 const MemberTable: React.FC<MemberTableProps> = ({
   data,
   title = "위원 명단",
+  editable = true,
 }) => {
   const [loaded, setLoaded] = useState(false);
 
@@ -98,22 +100,24 @@ const MemberTable: React.FC<MemberTableProps> = ({
         <Typography fs={20} lh={28} color="BLACK" fw="SEMIBOLD">
           {title}
         </Typography>
-        <ButtonWrapper>
-          <Button
-            buttonText="집행 위원 편집"
-            style={{ padding: "8px", fontSize: "14px" }}
-            onClick={() => {
-              // TODO: endpoint로 redirect
-            }}
-          />
-          <Button
-            buttonText="부서 편집"
-            style={{ padding: "8px", fontSize: "14px", width: "80px" }}
-            onClick={() => {
-              // TODO: endpoint로 redirect
-            }}
-          />
-        </ButtonWrapper>
+        {editable && (
+          <ButtonWrapper>
+            <Button
+              buttonText="집행 위원 편집"
+              style={{ padding: "8px", fontSize: "14px" }}
+              onClick={() => {
+                // TODO: endpoint로 redirect
+              }}
+            />
+            <Button
+              buttonText="부서 편집"
+              style={{ padding: "8px", fontSize: "14px", width: "80px" }}
+              onClick={() => {
+                // TODO: endpoint로 redirect
+              }}
+            />
+          </ButtonWrapper>
+        )}
       </FlexWrapper>
       {loaded && (
         <Table table={table} emptyMessage="운영위원 정보가 없습니다." />

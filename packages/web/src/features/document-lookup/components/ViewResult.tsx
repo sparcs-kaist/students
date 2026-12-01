@@ -27,7 +27,7 @@ const StyledTable = styled.table`
   table-layout: fixed;
   border-radius: 4px;
   border: 1px solid ${({ theme }) => theme.colors.GRAY[100]};
-  overflow: hidden;
+  overflow: visible;
   border-spacing: 0;
 `;
 
@@ -57,6 +57,7 @@ const ContentCell = styled.td`
 `;
 
 const ContentButtonCell = styled.td`
+  position: relative;
   padding: 16px 20px;
   border: 1px solid ${({ theme }) => theme.colors.GRAY[100]};
 `;
@@ -70,9 +71,13 @@ const DropdownHeader = styled.div`
 const DropdownList = styled.div`
   position: absolute;
   top: 100%;
-  width: calc(50% - 160px);
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 240px;
+  overflow-y: auto;
   padding: 12px;
-  transform: translateX(-20px) translateY(4px);
+  transform: translateY(4px);
   gap: 10px;
   border: 1px solid ${({ theme }) => theme.colors.GRAY[100]};
   border-radius: 4px;
@@ -108,6 +113,10 @@ const ViewResult: React.FC<ViewResultProps> = ({
 }) => {
   const [loaded, setLoaded] = useState(false);
   const [date, setDate] = useState(submitDate);
+
+  useEffect(() => {
+    setDate(submitDate);
+  }, [submitDate]);
 
   useEffect(() => {
     setLoaded(true);
@@ -157,8 +166,8 @@ const ViewResult: React.FC<ViewResultProps> = ({
               <HeaderCell>{first.label}</HeaderCell>
               <ContentCell colSpan={3}>{first.value}</ContentCell>
             </ContentRow>
-            {chunkedRest.map((pairGroup, rowIndex) => (
-              <ContentRow key={rowIndex + 1}>
+            {chunkedRest.map(pairGroup => (
+              <ContentRow key={pairGroup[0].label}>
                 <HeaderCell>{pairGroup[0].label}</HeaderCell>
                 <ContentCell>{pairGroup[0].value}</ContentCell>
                 <HeaderCell>{pairGroup[1].label}</HeaderCell>
@@ -175,14 +184,16 @@ const ViewResult: React.FC<ViewResultProps> = ({
                         type={
                           isOpen ? "keyboard_arrow_up" : "keyboard_arrow_down"
                         }
-                        onClick={toggleOpen}
                         size={20}
                       />
                     </DropdownHeader>
                     {isOpen && (
                       <DropdownList>
-                        {dateList.map((opt, idx) => (
-                          <ListItem key={idx} onClick={() => handleSelect(opt)}>
+                        {dateList.map(opt => (
+                          <ListItem
+                            key={opt.getTime()}
+                            onClick={() => handleSelect(opt)}
+                          >
                             {formatDotDate(opt)}
                           </ListItem>
                         ))}

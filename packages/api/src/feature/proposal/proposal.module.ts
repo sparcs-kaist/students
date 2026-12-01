@@ -19,9 +19,14 @@ import { BudgetProposalExpenseDocumentReviewRepository } from "./repository/budg
 import { BudgetProposalIncomeDocumentReviewRepository } from "./repository/budget-proposal-income-document-review.repository";
 import { ProjectProposalTimelineRepository } from "./repository/project-proposal-timeline.repository";
 import { ProjectProposalDocumentReviewRepository } from "./repository/project-proposal-document-review.repository";
+import FileModule from "../file/file.module";
+import { ProposalLookupRepository } from "./repository/proposal-lookup.repository";
+import { ProposalLookupService } from "./service/proposal-lookup.service";
 
 @Module({
   providers: [
+    ProposalLookupRepository,
+    ProposalLookupService,
     ProjectProposalRepository,
     ProjectProposalRevisionRepository,
     ProjectProposalTimelineRepository,
@@ -39,7 +44,7 @@ import { ProjectProposalDocumentReviewRepository } from "./repository/project-pr
     ProposalService,
     OrganizationManagerRepository,
   ],
-  imports: [DrizzleModule],
+  imports: [DrizzleModule, FileModule],
   exports: [
     ProjectProposalRepository,
     ProjectProposalRevisionRepository,

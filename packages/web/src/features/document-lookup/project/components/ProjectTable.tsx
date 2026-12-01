@@ -23,7 +23,7 @@ export interface ViewerProjectProps {
   id: string;
   name: string;
   projectPeriod: string;
-  status: DocumentReviewStatusEnum;
+  status: DocumentReviewStatusEnum | null;
 }
 
 export interface ReviewerProjectProps {
@@ -47,7 +47,7 @@ const columns = [
   columnHelper.accessor("id", {
     id: "id",
     header: "번호",
-    cell: info => parseInt(info.getValue()) + 1, // CHACHA: 1부터 시작하게 하자
+    cell: info => info.row.index + 1,
     size: 90,
   }),
   columnHelper.accessor("name", {
@@ -76,7 +76,9 @@ const columns = [
     id: "status",
     header: "현황",
     cell: info => {
-      const { color, text } = getbudgetStatusTag(info.getValue());
+      const status = info.getValue();
+      if (status === null) return "제출";
+      const { color, text } = getbudgetStatusTag(status);
       return color !== "GRAY" ? (
         <DarkTag color={color as DarkTagColor}>{text}</DarkTag>
       ) : (

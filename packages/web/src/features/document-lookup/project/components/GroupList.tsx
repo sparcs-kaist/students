@@ -29,7 +29,12 @@ const GroupList: React.FC<GroupListProps> = ({
       </Typography>
     </FlexWrapper>
     {data.map(group => (
-      <GroupDetail {...group} setTmpData={setData} isEditable={isEditable} />
+      <GroupDetail
+        key={group.name}
+        {...group}
+        setTmpData={setData}
+        isEditable={isEditable}
+      />
     ))}
   </FlexWrapper>
 );
